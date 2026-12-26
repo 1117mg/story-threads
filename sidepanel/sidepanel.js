@@ -15,6 +15,7 @@ const state = {
   picked: new Set(),
   style: 'scene',
   query: '',
+  quickType: 'clue',
   renderLater: false,
 };
 
@@ -212,6 +213,32 @@ function wireEvents() {
     if (e.target.classList.contains('note') && state.renderLater) {
       state.renderLater = false;
       setTimeout(render, 0);
+    }
+  });
+
+  // 빠른 입력: Enter 로 저장, Shift+Enter 는 줄바꿈
+  $('quick-type').addEventListener('click', (e) => {
+    const button = e.target.closest('button[data-type]');
+    if (!button) return;
+    state.quickType = button.dataset.type;
+    for (const b of $('quick-type').children) b.classList.toggle('on', b === button);
+  });
+  $('quick-text').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      $('quick-add').requestSubmit();
+    }
+  });
+  $('quick-add').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = $('quick-text').value;
+    if (!text.trim()) return;
+    const result = await send('add', { type: state.quickType, text });
+    if (result?.ok) {
+      $('quick-text').value = '';
+      $('quick-result').textContent = '';
+    } else {
+      $('quick-result').textContent = result?.message ?? '저장하지 못했어요.';
     }
   });
 

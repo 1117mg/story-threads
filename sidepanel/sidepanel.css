@@ -80,3 +80,8 @@ textarea { width: 100%; resize: vertical; }
 .hint { color: var(--muted); font-size: 12px; margin: 2px 0 8px; }
 
 .foot { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+.quick-add { margin: 10px 0 4px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.quick-add textarea { background: var(--bg); }
+.quick-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.quick-add .muted:empty { display: none; }

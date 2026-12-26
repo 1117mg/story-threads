@@ -100,10 +100,11 @@ def main():
             tab = worker.evaluate("chrome.tabs.query({url: 'https://zeta-ai.io/*'}).then(t => t[0])")
             check("서비스 워커가 탭 주소를 읽음(호스트 권한)", tab and tab["url"].endswith(ROOM_A), str(tab and tab.get("url")))
 
-            # iframe 안에서 실제로 텍스트 선택이 되는지(사용자 선택이 막혀 있지 않은지)
-            selected = frame.evaluate("""() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#m1'));
-                const s = getSelection(); s.removeAllRanges(); s.addRange(r); return s.toString(); }""")
-            check("iframe 안 본문을 선택할 수 있음", "은색 나침반" in selected)
+            # 실제 제타처럼: AI 메시지는 선택이 막혀 있고, 내가 보낸 메시지만 선택된다(테스트 페이지에 같은 CSS 적용)
+            pick = """(sel) => { const r = document.createRange(); r.selectNodeContents(document.querySelector(sel));
+                const s = getSelection(); s.removeAllRanges(); s.addRange(r); return getComputedStyle(document.querySelector(sel)).userSelect; }"""
+            check("AI 메시지는 선택 불가(user-select: none)", frame.evaluate(pick, "#m1") == "none")
+            check("내가 보낸 메시지는 선택 가능", frame.evaluate(pick, "#me1") in ("text", "auto"))
 
             # 3) 저장: 메뉴 클릭과 같은 값으로 호출
             click_menu(worker, "st-clue", "  이 은색 나침반은 북쪽이 아니라\n 섬 안쪽을 가리켜.  ", tab["url"], tab)
@@ -146,6 +147,23 @@ def main():
             panel.fill("#search", "연속 저장 3")
             check("검색으로 다시 찾기", panel.locator(".item").count() == 1)
             panel.fill("#search", "")
+
+            # 빠른 입력: 유형 고르고 Enter 로 저장, 한글 조합 중 Enter 는 무시되도록 isComposing 처리
+            panel.click("#quick-type [data-type=promise]")
+            panel.fill("#quick-text", "  선장이 내일 해 지기 전까지 배를 고쳐 주기로 함 ")
+            panel.press("#quick-text", "Enter")
+            wait_until(panel, "document.querySelectorAll('.item').length === 7")
+            saved = [t for t in room_data(worker, ROOM_A)["threads"] if t["text"].startswith("선장이")]
+            check("빠른 입력 저장(약속, 공백 정리)", len(saved) == 1 and saved[0]["type"] == "promise" and panel.input_value("#quick-text") == "")
+            panel.fill("#quick-text", "선장이 내일 해 지기 전까지 배를 고쳐 주기로 함")
+            panel.press("#quick-text", "Enter")
+            wait_until(panel, "document.querySelector('#quick-result').textContent.includes('이미')")
+            check("빠른 입력 중복은 안내", True)
+            panel.fill("#quick-text", "")
+            remove_id = saved[0]["id"]
+            panel.locator(f".item[data-id='{remove_id}'] .remove").click()
+            wait_until(panel, "document.querySelectorAll('.item').length === 6")
+            check("삭제 동작", True)
 
             # 다시 꺼내기: 두 개 고르기 → 문장 생성 → 형태 바꾸기 → 직접 수정
             panel.locator(".item .pick-box").nth(0).check()

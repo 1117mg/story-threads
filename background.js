@@ -120,6 +120,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  // 패널의 빠른 입력: 우클릭 저장과 같은 규칙(공백 정리, 500자, 중복 방지)으로 추가한다.
+  if (msg?.action === 'add' && msg.roomId) {
+    exclusive(async () => {
+      const room = await loadRoom(msg.roomId);
+      const text = cleanSelection(msg.text);
+      const result = addThread(room, { type: msg.type, text }, Date.now(), crypto.randomUUID());
+      if (result.added) await saveRoom(result.room);
+      return result.added ? { ok: true } : { ok: false, message: REASONS[result.reason] ?? '저장하지 못했어요.' };
+    }).then(sendResponse, (error) => sendResponse({ ok: false, message: String(error) }));
+    return true;
+  }
+
   const apply = ACTIONS[msg?.action];
   if (!apply || !msg.roomId) return false;
   exclusive(async () => {
