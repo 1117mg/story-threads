@@ -1,0 +1,10 @@
+{
+  "name": "story-threads-for-zeta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "제타 대화에서 고른 장면을 실마리로 저장하고 다시 꺼내 쓰는 Chrome 확장 프로그램",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js"
+  }
+}
