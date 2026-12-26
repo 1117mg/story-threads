@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "Story Threads for zeta",
   "version": "1.0.0",
-  "description": "제타 대화에서 고른 장면을 실마리로 저장하고, 다음 플레이에서 다시 꺼내 쓰는 사이드 패널",
+  "description": "제타 플레이 중 발견한 실마리를 대화방별로 모아 두고, 다음 플레이에서 문장으로 다시 꺼내 쓰는 사이드 패널",
   "minimum_chrome_version": "116",
-  "permissions": ["sidePanel", "storage", "contextMenus"],
+  "permissions": ["sidePanel", "storage"],
   "host_permissions": ["https://zeta-ai.io/*"],
   "background": {
     "service_worker": "background.js",

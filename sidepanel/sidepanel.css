@@ -83,5 +83,7 @@ textarea { width: 100%; resize: vertical; }
 
 .quick-add { margin: 10px 0 4px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 .quick-add textarea { background: var(--bg); }
-.quick-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.quick-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.quick-row .seg { margin-right: auto; }
+#quick-count.over { color: var(--danger); }
 .quick-add .muted:empty { display: none; }

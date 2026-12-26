@@ -35,14 +35,15 @@
       </p>
 
       <form id="quick-add" class="quick-add">
-        <textarea id="quick-text" rows="2" maxlength="500"
-          placeholder="기억해 둘 실마리를 적어 주세요 (예: 7번 보관함 열쇠는 아이 가방에서 나옴)" aria-label="실마리 내용"></textarea>
+        <textarea id="quick-text" rows="2"
+          placeholder="기억해 둘 실마리를 적거나 붙여 넣으세요 (예: 7번 보관함 열쇠는 아이 가방에서 나옴)" aria-label="실마리 내용"></textarea>
         <div class="quick-row">
           <div class="seg" id="quick-type" role="radiogroup" aria-label="유형">
             <button type="button" data-type="clue" class="on">단서</button>
             <button type="button" data-type="promise">약속</button>
             <button type="button" data-type="event">사건</button>
           </div>
+          <span id="quick-count" class="muted">0/500</span>
           <button type="submit">저장</button>
         </div>
         <p id="quick-result" class="muted" role="status"></p>
@@ -63,8 +64,8 @@
       </nav>
 
       <section id="how-to" class="empty" hidden>
-        <p>플레이하다 다시 쓰고 싶은 단서, 약속, 사건이 생기면 <strong>위 입력란에 적고 저장</strong>하세요.</p>
-        <p>내가 보낸 메시지는 드래그한 뒤 우클릭 → <em>Story Threads에 저장</em>으로도 담을 수 있어요.</p>
+        <p>플레이하다 다시 쓰고 싶은 단서, 약속, 사건이 생기면 <strong>위 입력란에 적고 Enter</strong>로 저장하세요.</p>
+        <p>대사를 그대로 담고 싶다면 제타에서 메시지를 <strong>우클릭 → 복사</strong>한 뒤 입력란에 붙여 넣고, 필요한 부분만 남기세요.</p>
         <p class="muted">저장한 실마리는 이 컴퓨터의 Chrome 안에만 보관돼요.</p>
       </section>
 

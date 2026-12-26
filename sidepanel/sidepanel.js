@@ -229,6 +229,7 @@ function wireEvents() {
       $('quick-add').requestSubmit();
     }
   });
+  $('quick-text').addEventListener('input', updateQuickCount);
   $('quick-add').addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = $('quick-text').value;
@@ -237,6 +238,7 @@ function wireEvents() {
     if (result?.ok) {
       $('quick-text').value = '';
       $('quick-result').textContent = '';
+      updateQuickCount();
     } else {
       $('quick-result').textContent = result?.message ?? '저장하지 못했어요.';
     }
@@ -291,6 +293,13 @@ function wireEvents() {
   });
 
   $('notice-close').addEventListener('click', () => chrome.storage.local.remove('notice'));
+}
+
+// 500자를 넘으면 저장 때 잘린다는 것을 미리 보여 준다(붙여 넣은 긴 메시지를 줄이도록).
+function updateQuickCount() {
+  const length = $('quick-text').value.replace(/\s+/g, ' ').trim().length;
+  $('quick-count').textContent = `${length}/500`;
+  $('quick-count').classList.toggle('over', length > 500);
 }
 
 async function copyRecallText() {

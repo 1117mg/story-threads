@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { parseRoomId } from '../../lib/room.js';
-import { cleanSelection, MAX_TEXT_LENGTH } from '../../lib/text.js';
+import { cleanText, MAX_TEXT_LENGTH } from '../../lib/text.js';
 import {
   emptyRoom, addThread, updateThread, removeThread, startNewRun, switchRun, threadsOfRun, MAX_THREADS_PER_ROOM,
 } from '../../lib/store.js';
@@ -24,11 +24,11 @@ test('parseRoomId: 제타 대화방 주소에서만 ID를 꺼낸다', () => {
   assert.equal(parseRoomId(undefined), null);
 });
 
-test('cleanSelection: 공백을 정리하고 길이를 제한한다', () => {
-  assert.equal(cleanSelection('  열쇠를\n\n  줍는다  '), '열쇠를 줍는다');
-  assert.equal(cleanSelection(''), '');
-  assert.equal(cleanSelection(null), '');
-  const long = cleanSelection('가'.repeat(MAX_TEXT_LENGTH + 50));
+test('cleanText: 공백을 정리하고 길이를 제한한다', () => {
+  assert.equal(cleanText('  열쇠를\n\n  줍는다  '), '열쇠를 줍는다');
+  assert.equal(cleanText(''), '');
+  assert.equal(cleanText(null), '');
+  const long = cleanText('가'.repeat(MAX_TEXT_LENGTH + 50));
   assert.equal(long.length, MAX_TEXT_LENGTH);
   assert.ok(long.endsWith('…'));
 });

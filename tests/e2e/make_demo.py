@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
-from e2e_test import ROOT, FRAME_URL, launch, click_menu, wait_until
+from e2e_test import ROOT, launch, wait_until
 
 OUT = ROOT / "docs" / "images"
 ROOM = "cccccccc-3333-4333-8333-333333333333"
@@ -34,14 +34,6 @@ def side_by_side(room_png, panel_png):
     return canvas
 
 
-def select(frame, selector, start, end):
-    frame.evaluate(
-        """([sel, s, e]) => { const el = document.querySelector(sel); const text = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim().length > 10);
-        const r = document.createRange(); r.setStart(text, s); r.setEnd(text, Math.min(e, text.length)); const g = getSelection(); g.removeAllRanges(); g.addRange(r); return g.toString(); }""",
-        [selector, start, end],
-    )
-
-
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="st-demo-"))
@@ -54,8 +46,6 @@ def main():
             room = context.new_page()
             room.set_viewport_size({"width": 780, "height": 640})
             room.goto(f"https://zeta-ai.io/ko/rooms/{ROOM}")
-            frame = room.frame(url=lambda u: u.startswith(FRAME_URL))
-            tab = worker.evaluate("chrome.tabs.query({url: 'https://zeta-ai.io/*'}).then(t => t[0])")
 
             panel = context.new_page()
             panel.set_viewport_size({"width": 380, "height": 640})
@@ -72,10 +62,11 @@ def main():
             shot("② 플레이 중 다시 쓰고 싶은 단서를 패널에 적고 Enter")
             panel.press("#quick-text", "Enter")
             wait_until(panel, "document.querySelectorAll('.item').length === 1")
-            frame.evaluate("""() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#me1')); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }""")
-            shot("③ 내가 보낸 메시지는 드래그 → 우클릭 → Story Threads에 저장으로도 담을 수 있어요")
-            click_menu(worker, "st-promise", frame.evaluate("getSelection().toString()"), tab["url"], tab)
-            frame.evaluate("getSelection().removeAllRanges()")
+            panel.click("#quick-type [data-type=promise]")
+            panel.fill("#quick-text", "*모자를 고쳐 쓰며* 내일 해가 지기 전까지 배를 고쳐 주겠다고 약속하지.")
+            shot("③ 대사를 그대로 담으려면 제타 메시지 우클릭 → 복사 → 입력란에 붙여 넣기")
+            panel.press("#quick-text", "Enter")
+            wait_until(panel, "document.querySelectorAll('.item').length === 2")
             panel.click("#quick-type [data-type=event]")
             panel.fill("#quick-text", "지난밤 등불이 세 번 깜빡이고 꺼짐. 아무도 손대지 않았다고 함")
             panel.press("#quick-text", "Enter")
