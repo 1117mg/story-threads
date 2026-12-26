@@ -17,6 +17,7 @@ const state = {
   query: '',
   quickType: 'clue',
   renderLater: false,
+  pendingNote: null, // 아직 저장하지 않은 메모 { roomId, id, note, timer }
 };
 
 // ---------- 현재 대화방 찾기
@@ -31,8 +32,14 @@ async function findActiveRoomId() {
 async function refreshRoom() {
   const roomId = await findActiveRoomId();
   if (roomId !== state.roomId) {
+    // 방이 바뀌면 이전 방의 메모를 먼저 저장하고, 이전 방에서 띄운 확인창은 닫는다.
+    flushNote();
+    $('delete-confirm').hidden = true;
+    $('new-run-confirm').hidden = true;
     state.roomId = roomId;
     state.picked.clear();
+    state.renderLater = false;
+    if (document.activeElement?.classList.contains('note')) document.activeElement.blur();
   }
   await loadAndRender();
 }
@@ -48,8 +55,17 @@ async function loadAndRender() {
   render();
 }
 
+// extra 에 roomId 를 넣으면 그 방으로 보낸다(요청을 시작한 방을 고정할 때).
 function send(action, extra = {}) {
   return chrome.runtime.sendMessage({ action, roomId: state.roomId, ...extra });
+}
+
+function flushNote() {
+  const pending = state.pendingNote;
+  if (!pending) return;
+  clearTimeout(pending.timer);
+  state.pendingNote = null;
+  send('update', { roomId: pending.roomId, id: pending.id, patch: { note: pending.note } });
 }
 
 // ---------- 화면 그리기
@@ -78,9 +94,16 @@ function render() {
     .filter((t) => !state.query || `${t.text} ${t.note}`.toLowerCase().includes(state.query))
     .sort((a, b) => b.createdAt - a.createdAt);
 
-  // 사라진 항목은 선택에서도 뺀다.
+  // 사라진 항목은 선택에서도 빼고, 다시 꺼내기 문장도 다시 만든다.
   const ids = new Set(inRun.map((t) => t.id));
-  for (const id of state.picked) if (!ids.has(id)) state.picked.delete(id);
+  let pruned = false;
+  for (const id of state.picked) {
+    if (!ids.has(id)) {
+      state.picked.delete(id);
+      pruned = true;
+    }
+  }
+  if (pruned) rebuildRecallText();
 
   $('how-to').hidden = inRun.length > 0;
   $('pick-hint').hidden = inRun.length === 0;
@@ -187,21 +210,24 @@ function wireEvents() {
       note.focus();
     }
     if (e.target.classList.contains('remove')) {
-      state.picked.delete(id);
+      if (state.picked.delete(id)) {
+        rebuildRecallText();
+        renderComposer(threadsOfRun(state.room, state.room.currentRun));
+      }
       send('remove', { id });
     }
   });
 
-  // 메모는 입력을 멈추고 0.5초 뒤에 저장한다.
-  let noteTimer = null;
+  // 메모는 입력을 멈추고 0.5초 뒤에 저장한다. 저장할 방은 입력한 순간의 방으로 고정한다.
   list.addEventListener('input', (e) => {
     if (!e.target.classList.contains('note')) return;
     const id = e.target.closest('.item').dataset.id;
-    const note = e.target.value;
-    clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => send('update', { id, patch: { note } }), 500);
+    if (state.pendingNote && state.pendingNote.id !== id) flushNote();
+    clearTimeout(state.pendingNote?.timer);
+    state.pendingNote = { roomId: state.roomId, id, note: e.target.value, timer: setTimeout(flushNote, 500) };
   });
   list.addEventListener('focusout', (e) => {
+    if (e.target.classList.contains('note')) flushNote();
     if (e.target.classList.contains('note') && state.renderLater) {
       state.renderLater = false;
       setTimeout(render, 0);
@@ -246,12 +272,18 @@ function wireEvents() {
     state.picked.clear();
     send('switchRun', { run: Number(e.target.value) });
   });
-  $('new-run').addEventListener('click', () => { $('new-run-confirm').hidden = false; });
+  // 확인창을 띄운 방을 기억해 두고, 그 방에만 적용한다.
+  let newRunRoom = null;
+  $('new-run').addEventListener('click', () => {
+    newRunRoom = state.roomId;
+    $('new-run-confirm').hidden = false;
+  });
   $('new-run-no').addEventListener('click', () => { $('new-run-confirm').hidden = true; });
   $('new-run-yes').addEventListener('click', async () => {
     $('new-run-confirm').hidden = true;
+    if (!newRunRoom || newRunRoom !== state.roomId) return;
     state.picked.clear();
-    await send('newRun');
+    await send('newRun', { roomId: newRunRoom });
   });
 
   // 다시 꺼내기
@@ -276,12 +308,17 @@ function wireEvents() {
 
   // 내보내기와 삭제
   $('export').addEventListener('click', exportRoom);
-  $('delete-room').addEventListener('click', () => { $('delete-confirm').hidden = false; });
+  let deleteRoomId = null;
+  $('delete-room').addEventListener('click', () => {
+    deleteRoomId = state.roomId;
+    $('delete-confirm').hidden = false;
+  });
   $('delete-no').addEventListener('click', () => { $('delete-confirm').hidden = true; });
   $('delete-yes').addEventListener('click', async () => {
     $('delete-confirm').hidden = true;
+    if (!deleteRoomId || deleteRoomId !== state.roomId) return;
     state.picked.clear();
-    await send('deleteRoom');
+    await send('deleteRoom', { roomId: deleteRoomId });
   });
 
 }
