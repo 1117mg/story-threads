@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>Story Threads</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>Story Threads</h1>
+      <p id="room-line" class="muted"></p>
+    </header>
+
+    <div id="notice" class="notice" hidden>
+      <span id="notice-text"></span>
+      <button id="notice-close" class="link" type="button" aria-label="알림 닫기">닫기</button>
+    </div>
+
+    <!-- 제타 대화방이 아닐 때 -->
+    <section id="outside" class="empty" hidden>
+      <p>제타 대화방을 열면 그 방의 실마리가 여기에 보여요.</p>
+    </section>
+
+    <!-- 제타 대화방일 때 -->
+    <main id="inside" hidden>
+      <div class="run-bar">
+        <label for="run-select">회차</label>
+        <select id="run-select"></select>
+        <button id="new-run" type="button" class="ghost">새 회차 시작</button>
+      </div>
+      <p id="new-run-confirm" class="confirm" hidden>
+        제타에서 "새로하기"로 이야기를 다시 시작했다면 새 회차로 나눠 두세요. 지금까지의 실마리는 이전 회차에 남아요.
+        <button id="new-run-yes" type="button">새 회차 만들기</button>
+        <button id="new-run-no" type="button" class="link">취소</button>
+      </p>
+
+      <nav class="filters" aria-label="실마리 필터">
+        <input id="search" class="search" type="search" placeholder="실마리·메모 검색" aria-label="실마리 검색" />
+        <div class="seg" id="status-tabs">
+          <button type="button" data-status="open" class="on">진행 중 <span id="count-open">0</span></button>
+          <button type="button" data-status="resolved">해결 <span id="count-resolved">0</span></button>
+        </div>
+        <div class="chips" id="type-chips">
+          <button type="button" data-type="all" class="on">전체</button>
+          <button type="button" data-type="clue">단서</button>
+          <button type="button" data-type="promise">약속</button>
+          <button type="button" data-type="event">사건</button>
+        </div>
+      </nav>
+
+      <section id="how-to" class="empty" hidden>
+        <p><strong>대화 본문에서 기억해 둘 문장을 드래그</strong>한 뒤 우클릭하고<br />
+          <em>Story Threads에 저장</em> → 단서 · 약속 · 사건 중 하나를 고르세요.</p>
+        <p class="muted">저장한 실마리는 이 컴퓨터의 Chrome 안에만 보관돼요.</p>
+      </section>
+
+      <p id="pick-hint" class="hint" hidden>체크한 실마리로 다음 입력에 쓸 문장을 만들 수 있어요.</p>
+      <ul id="list" class="list"></ul>
+
+      <section id="composer" class="composer" hidden>
+        <div class="composer-head">
+          <strong>다시 꺼내기 <span id="picked-count">0</span>개</strong>
+          <select id="style-select" aria-label="문장 형태"></select>
+        </div>
+        <textarea id="recall-text" rows="4" aria-label="다음 입력에 쓸 문장"></textarea>
+        <div class="composer-actions">
+          <button id="copy" type="button">복사하기</button>
+          <button id="clear-pick" type="button" class="link">선택 해제</button>
+          <span id="copy-result" class="muted" role="status"></span>
+        </div>
+        <p class="muted">문장은 자유롭게 고친 뒤 복사하세요. 체크나 문장 형태를 바꾸면 다시 만들어져요.</p>
+      </section>
+
+      <footer class="foot">
+        <button id="export" type="button" class="link">이 방 기록 내보내기(JSON)</button>
+        <button id="delete-room" type="button" class="link danger">이 방 기록 삭제</button>
+      </footer>
+      <p id="delete-confirm" class="confirm" hidden>
+        이 대화방의 모든 회차 기록을 지울까요? 되돌릴 수 없어요.
+        <button id="delete-yes" type="button" class="danger">삭제</button>
+        <button id="delete-no" type="button" class="link">취소</button>
+      </p>
+    </main>
+
+    <template id="item-template">
+      <li class="item">
+        <div class="item-head">
+          <label class="pick"><input type="checkbox" class="pick-box" /> <span class="badge"></span></label>
+          <time class="muted"></time>
+        </div>
+        <blockquote class="text"></blockquote>
+        <textarea class="note" rows="1" placeholder="메모 (예: 나침반이 가리키는 곳은 섬 안쪽 동굴?)" hidden></textarea>
+        <div class="item-actions">
+          <button type="button" class="add-note link">메모</button>
+          <button type="button" class="toggle-status link"></button>
+          <button type="button" class="remove link danger">삭제</button>
+        </div>
+      </li>
+    </template>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>
