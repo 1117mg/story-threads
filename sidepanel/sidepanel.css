@@ -37,11 +37,6 @@ select, textarea {
 textarea { width: 100%; resize: vertical; }
 .muted { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
 
-.notice {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  margin: 10px 0; padding: 8px 10px; border-radius: 6px;
-  background: #3a2f12; color: #ffd98a;
-}
 .empty { margin: 18px 0; color: var(--muted); }
 .empty strong { color: var(--text); }
 

@@ -45,7 +45,6 @@ async function loadAndRender() {
   } else {
     state.room = null;
   }
-  await renderNotice();
   render();
 }
 
@@ -142,13 +141,6 @@ function rebuildRecallText() {
   const picked = inRun.filter((t) => state.picked.has(t.id)).sort((a, b) => a.createdAt - b.createdAt);
   $('recall-text').value = buildRecallText(picked, state.style);
   $('copy-result').textContent = '';
-}
-
-async function renderNotice() {
-  const { notice } = await chrome.storage.local.get('notice');
-  const fresh = notice && Date.now() - notice.at < 60_000;
-  $('notice').hidden = !fresh;
-  $('notice-text').textContent = fresh ? notice.message : '';
 }
 
 // ---------- 사용자 동작
@@ -292,7 +284,6 @@ function wireEvents() {
     await send('deleteRoom');
   });
 
-  $('notice-close').addEventListener('click', () => chrome.storage.local.remove('notice'));
 }
 
 // 500자를 넘으면 저장 때 잘린다는 것을 미리 보여 준다(붙여 넣은 긴 메시지를 줄이도록).
@@ -331,7 +322,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
-  if ('notice' in changes || (state.roomId && roomKey(state.roomId) in changes)) loadAndRender();
+  if (state.roomId && roomKey(state.roomId) in changes) loadAndRender();
 });
 
 wireEvents();
